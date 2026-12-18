@@ -268,3 +268,10 @@
 ![C++](https://img.shields.io/badge/C++-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)
 
 
+---
+
+## 부록
+[AI,V2I 기반 스쿨존 안전 시스템.pdf](https://github.com/user-attachments/files/36567443/AI.V2I.pdf)
+
+
+
