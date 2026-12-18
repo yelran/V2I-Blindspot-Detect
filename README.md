@@ -1,6 +1,6 @@
 ###### 🏆 성신여대 ToI 4기 컨퍼런스 대상
 
-# 스쿨존 사각지대 보완 시스템
+# AI·V2I 기반 스쿨존 사각지대 보완 시스템
 
 
   <img width="1672" height="941" alt="모형 사진" src="https://github.com/user-attachments/assets/c5108056-7396-4e99-8b06-ec1abd6e83c0" />
