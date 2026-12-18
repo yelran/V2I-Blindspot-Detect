@@ -2,86 +2,268 @@
 
 # 스쿨존 사각지대 보완 시스템
 
-불법 주정차로 생긴 사각지대에서 보행자의 접근을 감지하고 차량에 위험을 알리는 V2I 프로토타입입니다. 
-아두이노 UNO와 라즈베리파이4를 메인으로 사용하였습니다.
 
-<p align="center">
-  <img src="assets/overview.jpg" height="230" alt="프로젝트 대표 사진">
-  <img src="assets/demo.gif" height="230" alt="시연 GIF">
-</p>
+  <img width="1672" height="941" alt="모형 사진" src="https://github.com/user-attachments/assets/c5108056-7396-4e99-8b06-ec1abd6e83c0" />
 
-## 소개
 
-사각지대에서 발생하는 교통사고를 예방하기 위해서는 운전자가 직접 주변을 감지하고 인식해야 한다는 수동적인 한계가 있습니다.
 
-본 프로젝트는 감지의 주체를 운전자에서 도로 인프라로 바꾸었습니다. 도로 인프라(RSU)에 설치한 센서가 사각지대를 먼저 감지하고, 위험하다고 판단하면 차량 단말기(OBU)에 신호를 전달합니다. 이 구조를 미니어처 환경에서 구현하였습니다.
+<br>
+<br>
 
-위험 판단 기준은 다음과 같습니다.
+---
 
-- 불법 주정차가 감지된 상태에서, 보행자가 사각지대 쪽으로 접근한다고 판단되면 차량 단말기에 위험 신호(`D`)를 전송합니다.
-- 위험 조건이 해제되면 일정 시간(2초) 뒤 정상 신호(`N`)를 전송합니다.
+
+## 프로젝트 개요
+
+어린이 보호구역 내 불법 주정차 차량은 운전자의 시야를 제한하고, 사각지대에서 발생하는 보행자 사고의 위험을 높인다. 기존 차량 중심의 위험 감지 방식은 운전자의 시야와 차량 센서의 감지 범위에 의존한다는 한계가 있다.
+
+이에 본 프로젝트는 도로 인프라(RSU)가 보행자의 접근과 불법 주정차를 감지하고, 차량 단말기(OBU)에 위험 정보를 전달하는 V2I 기반 사각지대 보완 시스템을 제안한다.
+
+초음파 센서로 직접 수집한 거리 시계열 데이터를 기반으로 1D-CNN 보행자 행동 분류 모델을 구축하고, Raspberry Pi 4와 Arduino UNO를 활용하여 위험 판단부터 차량 감속 및 정지까지의 과정을 미니어처 환경에서 구현하였다.
+
+<br>
+
+<img src="assets/demo.gif" height="230" alt="시연 GIF">
+
+<br>
+
+---
+
+## 주요 기능
+
+<br>
+
+- RGB 센서 기반 어린이 보호구역 진입 감지 및 차량 자동 감속
+- 초음파 센서 기반 보행자 거리 시계열 데이터 실시간 수집
+- 1D-CNN 모델 기반 보행자 행동 분류 (정지 / 접근 / 이탈)
+- 초음파 센서 기반 불법 주정차 감지
+- 보행자 접근 및 불법 주정차 정보를 결합한 위험 판단
+- V2I 무선 통신 기반 실시간 위험 신호 전달
+- OLED 디스플레이 및 음성 기반 운전자 위험 안내
+- 위험 신호 수신 시 차량 자동 정지
+
+<br>
+
+---
+
+## 하드웨어 구성
+
+<br>
+
+
+<table>
+  <tbody>
+    <tr align="center">
+      <td><img width="300" height="250" alt="인프라" src="https://github.com/user-attachments/assets/491c2162-b986-428f-b9f8-db05c7cb0d53" /></td>
+      <td><img width="300" height="250" alt="단말기" src="https://github.com/user-attachments/assets/ba6a9cd2-fb04-4dd9-8ea9-e47c693d969c" /></td>
+      <td><img width="300" height="250" alt="RC카" src="https://github.com/user-attachments/assets/7a882f06-5f2d-476b-80cd-7b3d0dfdf1ff" /></td>
+    </tr>
+    <tr align="center">
+      <td><b>도로 인프라 (INFRA)</b></td>
+      <td><b>차량 단말기 (OBU)</b></td>
+      <td><b>RC카 (Vehicle)</b></td>
+    </tr>
+    <tr align="center">
+      <td>보행자 행동 분류 및 위험 판단</td>
+      <td>위험 신호 수신 및 운전자 안내</td>
+      <td>보호구역 인식 및 차량 제어</td>
+    </tr>
+  </tbody>
+</table>
+
+
+<br>
+
+---
 
 ## 시스템 구조
 
+<br>
+
 ![시스템 구조도](assets/architecture.png)
 
-## 레포지토리 구조
+<br>
 
-해당 폴더의 자세한 내용은 각 README에서 확인할 수 있습니다.
-
-| 폴더 | 역할 | 주요 하드웨어 | 상세 문서 |
-|------|------|---------------|-----------|
-| [`INFRA/`](./INFRA) | 도로 인프라(RSU): 보행자 접근 판단, 불법 주정차 감지, 위험 신호 전송 | 라즈베리파이4, 초음파 센서, PIR 센서, OLED 디스플레이, 통신 모듈 | [INFRA/README.md](./INFRA/README.md) |
-| [`OBU/`](./OBU) | 차량 단말기(OBU): 인프라 신호 수신, 음성 및 화면 안내, RC카 제어 신호 전달 | 아두이노 UNO, DFPlayer, OLED 디스플레이, 통신모듈 | [OBU/README.md](./OBU/README.md) |
-| [`VEHICLE/`](./VEHICLE) | RC카: 어린이 보호구역 감지 시 서행, 위험 신호 수신 시 정지 | 아두이노 UNO, 모터 드라이버, RGB센서, 초음파 센서 | [VEHICLE/README.md](./VEHICLE/README.md) |
-
-| 폴더 및 파일 | 설명 |
-|--------------|------|
-| [`collect/`](./collect) | 학습 데이터 수집용 시나리오 생성(`make_scenarios.py`) 및 수집 코드(`collect.py`) |
-| [`data/raw/`](./data/raw) | 수집한 거리 시계열 원본 데이터(`data.csv`) |
-| [`model/`](./model) | 1D-CNN 모델 정의 코드(`model.py`) |
-| `cnn_model.pt` | 최종 모델 파일 |
+---
 
 ## 동작 흐름
 
-1. 차량이 어린이 보호구역(빨간색 바닥 표시)에 진입하면 RC카가 서행하고, 단말기에 보호구역 진입을 알립니다.
-2. 인프라는 초음파 센서로 보행자의 거리 변화를 20Hz로 측정하고, 2초 길이의 윈도우를 1D-CNN에 입력해 접근 여부를 판단합니다.
-3. 별도의 초음파 센서가 불법 주정차(25cm 이내 물체가 2초 이상 유지)를 감지합니다.
-4. 두 조건이 동시에 충족되면 '위험'으로 판단해 OBU로 `D`를 전송하고, 아닌 경우에는 `N`을 전송합니다.
-5. 단말기는 음성과 화면으로 안내하고, RC카는 위험 신호를 받으면 정지합니다.
+<br>
 
-## 모델
+
+1. RGB 센서를 통해 어린이 보호구역 진입 감지
+2. RC카 자동 감속 및 차량 단말기 보호구역 진입 안내
+3. 도로 인프라의 초음파 센서를 통해 보행자 거리 데이터 수집
+4. 1D-CNN 모델을 활용한 보행자 행동 분류
+5. 별도의 초음파 센서를 활용한 불법 주정차 감지
+6. 보행자 접근 및 불법 주정차 조건을 결합한 위험 판단
+7. HC-12 무선 통신을 통한 차량 단말기 위험 신호 전달
+8. 차량 단말기 음성 및 화면 경고, RC카 자동 정지
+
+<br>
+
+
+| 불법 주정차 | 보행자 행동 | 위험 판단 | 전송 신호 |
+|:---:|:---:|:---:|:---:|
+| 미감지 | 전체 | 정상 | `N` |
+| 감지 | 정지 | 정상 | `N` |
+| 감지 | 이탈 | 정상 | `N` |
+| 감지 | 접근 | 위험 | `D` |
+
+
+<br>
+
+---
+
+## 데이터 수집 및 전처리
+
+<br>
+
+###  1. 데이터 수집 환경
 
 | 항목 | 내용 |
-|------|------|
-| 구조 | 1D-CNN, 2채널 |
-| 입력 | 거리 시계열 40샘플(20Hz, 2초)과 마스크 값 |
-| 출력 | 3클래스: 0 정지, 1 접근, 2 이탈 |
-| 보정 | 출력한 3개 클래스 점수 중 접근 점수에만 0.5를 더한 뒤, 가장 높은 점수의 클래스를 최종 판정으로 선택 |
+|---|---|
+| 수집 센서 | 초음파 센서 |
+| 수집 방식 | 실제 물체 이동 기반 거리 측정 |
+| 시나리오 수 | 100개 |
+| 시나리오 길이 | 20초 |
+| 샘플링 주파수 | 20Hz |
+| 샘플링 간격 | 0.05초 |
+| 시나리오당 샘플 수 | 400개 |
+| 측정 범위 | 3~150cm |
+| 이동 단위 | 25cm |
+| 이동 속도 기준 | 메트로놈 120BPM |
 
-> 모델의 학습 코드(`train/`)는 이 레포에 포함되어있지 않습니다.
+<br>
 
-### 성능
+###  2. 행동별 데이터 수집 기준
 
-| 지표 | 값 |
-|------|-----|
-| 정확도 | 87.4% |
-| '접근' recall | 88.9% |
-| Macro F1 | 87.6% |
+| 행동 | 라벨 | 수집 기준 |
+|:---:|:---:|---|
+| 정지 | 1 | 물체의 위치 유지 |
+| 걷기 | 2 | 25cm당 3초 (6박) |
+| 뛰기 | 3 | 25cm당 1초 (2박) |
+| 이탈 | 4 | 센서로부터 멀어지는 방향으로 이동 |
 
-| 실제 \ 예측 | 정지 | 접근 | 이탈 | recall |
-|-------------|------|------|------|--------|
-| 정지 | **2246** | 259 | 65 | 87.4% |
-| 접근 | 258 | **2061** | 0 | 88.9% |
-| 이탈 | 47 | 112 | **847** | 84.2% |
-| precision | 88.0% | 84.7% | 92.9% | |
+<br>
 
-## 데이터 수집
+###  3. 데이터 전처리
 
-- 초음파 센서로 직접 물체를 이동해가며 거리를 측정합니다.
-- 시나리오 100개를 `collect/make_scenarios.py`로 생성합니다. 시나리오 하나는 20초 길이이며 4개 구간으로 구성되고, 한 번에 25cm씩 이동합니다.
-- 구간의 종류에는 '정지(1)', '걷기(2)', '뛰기(3)', '이탈(4)'이 있습니다.
-- 보행자 이동 속도는 메트로놈(120BPM)에 따라 기준을 세웁니다. 걷기는 25cm당 3초(6박), 뛰기는 25cm당 1초(2박)입니다.
-- `collect/collect.py`가 초음파 센서 값을 0.05초(20Hz) 간격으로 400샘플 측정합니다. 측정 범위는 3cm에서 150cm입니다.
-- 수집한 거리와 라벨은 `data/raw/data.csv`에 시나리오 단위로 저장되어 있습니다.
-- 최종 모델에서는 걷기와 뛰기를 접근 하나로 합쳐 3클래스로 사용합니다.
+- 시나리오별 거리 시계열 및 행동 라벨 저장
+- 거리 측정값 정규화
+- 40샘플(2초) 단위 시계열 윈도우 구성
+- 유효 샘플과 패딩을 구분하기 위한 마스크 채널 추가
+- 걷기와 뛰기 클래스를 접근 클래스로 통합
+- 최종 3클래스 분류 데이터 구성 (정지 / 접근 / 이탈)
+
+<br>
+
+
+---
+
+## 모델 구조
+
+<br>
+
+### 1. 1D-CNN
+
+| 항목 | 내용 |
+|---|---|
+| 모델 | 1D-CNN |
+| 입력 크기 | (Batch, 2, 40) |
+| 입력 채널 | 거리 시계열, 유효 샘플 마스크 |
+| 윈도우 크기 | 40샘플 (20Hz, 2초) |
+| 출력 클래스 | 정지(0), 접근(1), 이탈(2) |
+| 추론 환경 | Raspberry Pi 4 (CPU) |
+
+<br>
+
+### 2. Network Architecture
+
+| Layer | Configuration |
+|---|---|
+| Input | 2 × 40 |
+| Conv1d | 2 → 32, Kernel Size = 5 |
+| Activation | ReLU |
+| Conv1d | 32 → 64, Kernel Size = 5 |
+| Activation | ReLU |
+| Pooling | AdaptiveAvgPool1d(1) |
+| Flatten | 64 |
+| Dropout | 0.3 |
+| Linear | 64 → 3 |
+
+<br>
+
+---
+
+## 모델 성능
+
+
+<br>
+
+<table width="100%">
+  <tr>
+    <th width="220">Metric</th>
+    <th width="130">Score</th>
+    <td width="30" rowspan="6">&nbsp;</td>
+    <th width="180">실제 / 예측</th>
+    <th width="110">정지</th>
+    <th width="110">접근</th>
+    <th width="110">이탈</th>
+    <th width="110">Recall</th>
+  </tr>
+  <tr align="center">
+    <td>Accuracy</td>
+    <td>87.4%</td>
+    <td>정지</td>
+    <td><b>2246</b></td>
+    <td>259</td>
+    <td>65</td>
+    <td>87.4%</td>
+  </tr>
+  <tr align="center">
+    <td>Approach Recall</td>
+    <td>88.9%</td>
+    <td>접근</td>
+    <td>258</td>
+    <td><b>2061</b></td>
+    <td>0</td>
+    <td>88.9%</td>
+  </tr>
+  <tr align="center">
+    <td>Macro F1-score</td>
+    <td>87.6%</td>
+    <td>이탈</td>
+    <td>47</td>
+    <td>112</td>
+    <td><b>847</b></td>
+    <td>84.2%</td>
+  </tr>
+  <tr align="center">
+    <td colspan="2"></td>
+    <td>Precision</td>
+    <td>88.0%</td>
+    <td>84.7%</td>
+    <td>92.9%</td>
+    <td>-</td>
+  </tr>
+  <tr>
+    <th colspan="2" align="center">성능 평가</th>
+    <th colspan="5" align="center">Confusion Matrix</th>
+  </tr>
+</table>
+
+<br>
+
+---
+
+## 기술 스택
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white)
+![Arduino](https://img.shields.io/badge/Arduino-00979D?style=for-the-badge&logo=arduino&logoColor=white)
+![Raspberry Pi](https://img.shields.io/badge/Raspberry_Pi-A22846?style=for-the-badge&logo=raspberrypi&logoColor=white)
+![C++](https://img.shields.io/badge/C++-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)
+
+
